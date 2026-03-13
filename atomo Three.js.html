@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modelo Atómico con Movimiento Determinista</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0a1a;
+            color: #e0e0ff;
+        }
+        #container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        #info-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(10, 10, 30, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 350px;
+            border: 1px solid #2a2a5a;
+            z-index: 100;
+            font-size: 0.9rem;
+        }
+        #info-panel h2 {
+            margin-top: 0;
+            color: #8a8aff;
+            font-size: 1.3rem;
+            border-bottom: 1px solid #3a3a7a;
+            padding-bottom: 10px;
+        }
+        .electron-info {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: rgba(30, 30, 60, 0.5);
+            border-radius: 5px;
+            border-left: 3px solid #4488ff;
+        }
+        .electron-info h4 {
+            margin: 0 0 5px 0;
+            color: #88aaff;
+        }
+        .electron-info p {
+            margin: 3px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+        #controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(10, 10, 30, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #2a2a5a;
+            z-index: 100;
+        }
+        #controls button {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            padding: 10px 15px;
+            background-color: #2a2a5a;
+            color: #e0e0ff;
+            border: 1px solid #4a4a8a;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        #controls button:hover {
+            background-color: #3a3a7a;
+            transform: translateY(-1px);
+        }
+        #time-display {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background-color: rgba(10, 10, 30, 0.9);
+            padding: 12px 18px;
+            border-radius: 8px;
+            border: 1px solid #2a2a5a;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            z-index: 100;
+        }
+        #coordinate-display {
+            position: absolute;
+            bottom: 80px;
+            left: 20px;
+            background-color: rgba(10, 10, 30, 0.9);
+            padding: 12px 18px;
+            border-radius: 8px;
+            border: 1px solid #2a2a5a;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            z-index: 100;
+            max-width: 300px;
+        }
+        .electron-tracker {
+            margin: 5px 0;
+        }
+        .coordinate {
+            color: #88aaff;
+        }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+    
+    <div id="info-panel">
+        <h2>Trayectorias Deterministas</h2>
+        <p>Movimiento definido matemáticamente con parámetros explícitos:</p>
+        
+        <div class="electron-info">
+            <h4>Electrón 1: Movimiento Circular</h4>
+            <p>Radio: 8 unidades</p>
+            <p>Velocidad: 2π rad/s</p>
+            <p>Período: 1 segundo</p>
+            <p>Plano: XY</p>
+        </div>
+        
+        <div class="electron-info">
+            <h4>Electrón 2: Movimiento Elíptico</h4>
+            <p>Eje mayor: 10 unidades</p>
+            <p>Eje menor: 6 unidades</p>
+            <p>Velocidad: π rad/s</p>
+            <p>Período: 2 segundos</p>
+        </div>
+        
+        <div class="electron-info">
+            <h4>Electrón 3: Movimiento Helicoidal</h4>
+            <p>Radio: 7 unidades</p>
+            <p>Altura: 5 unidades</p>
+            <p>Velocidad: 1.5π rad/s</p>
+            <p>Período: 1.33 segundos</p>
+        </div>
+        
+        <div class="electron-info">
+            <h4>Electrón 4: Movimiento Lemniscata</h4>
+            <p>Parámetro: 9 unidades</p>
+            <p>Velocidad: 0.8π rad/s</p>
+            <p>Período: 2.5 segundos</p>
+        </div>
+        
+        <div class="electron-info">
+            <h4>Electrón 5: Movimiento Circular Inverso</h4>
+            <p>Radio: 8 unidades</p>
+            <p>Velocidad: -2π rad/s</p>
+            <p>Período: 1 segundo</p>
+            <p>Plano: XZ</p>
+        </div>
+        
+        <div class="electron-info">
+            <h4>Electrón 6: Movimiento Pendular</h4>
+            <p>Amplitud: 12 unidades</p>
+            <p>Frecuencia: 2π rad/s</p>
+            <p>Período: 1 segundo</p>
+            <p>Eje: Y</p>
+        </div>
+    </div>
+    
+    <div id="controls">
+        <button id="toggle-motion">Pausar Movimiento</button>
+        <button id="reset-time">Reiniciar Tiempo</button>
+        <button id="speed-up">Acelerar 2x</button>
+        <button id="speed-down">Ralentizar 0.5x</button>
+        <button id="toggle-axes">Mostrar/Ocultar Ejes</button>
+        <button id="toggle-info">Mostrar/Ocultar Info</button>
+    </div>
+    
+    <div id="time-display">
+        Tiempo: <span id="time-value">0.00</span> segundos
+    </div>
+    
+    <div id="coordinate-display">
+        <div class="electron-tracker">E1: <span id="e1-coords" class="coordinate">(8.00, 0.00, 0.00)</span></div>
+        <div class="electron-tracker">E2: <span id="e2-coords" class="coordinate">(10.00, 0.00, 0.00)</span></div>
+        <div class="electron-tracker">E3: <span id="e3-coords" class="coordinate">(7.00, 0.00, 0.00)</span></div>
+        <div class="electron-tracker">E4: <span id="e4-coords" class="coordinate">(9.00, 0.00, 0.00)</span></div>
+    </div>
+
+    <script>
+        // Variables globales
+        let scene, camera, renderer;
+        let nucleus, electrons = [];
+        let axesHelper;
+        let clock = new THREE.Clock();
+        let time = 0;
+        let motionActive = true;
+        let timeScale = 1.0;
+        
+        // Parámetros de trayectorias definidos matemáticamente
+        const trajectoryParams = [
+            // Electrón 1: Movimiento circular en plano XY
+            {
+                type: 'circular',
+                radius: 8,
+                speed: 2 * Math.PI, // 2π rad/s = 1 revolución por segundo
+                period: 1.0,
+                plane: 'xy',
+                phase: 0
+            },
+            // Electrón 2: Movimiento elíptico en plano XY
+            {
+                type: 'elliptical',
+                majorAxis: 10,
+                minorAxis: 6,
+                speed: Math.PI, // π rad/s = 0.5 revoluciones por segundo
+                period: 2.0,
+                plane: 'xy',
+                phase: Math.PI / 4
+            },
+            // Electrón 3: Movimiento helicoidal
+            {
+                type: 'helical',
+                radius: 7,
+                height: 5,
+                speed: 1.5 * Math.PI,
+                period: 1.3333, // 4/3 segundos por revolución
+                axis: 'z',
+                phase: Math.PI / 2
+            },
+            // Electrón 4: Movimiento en lemniscata (figura de 8)
+            {
+                type: 'lemniscate',
+                parameter: 9,
+                speed: 0.8 * Math.PI,
+                period: 2.5,
+                plane: 'xz',
+                phase: 0
+            },
+            // Electrón 5: Movimiento circular inverso en plano XZ
+            {
+                type: 'circular',
+                radius: 8,
+                speed: -2 * Math.PI, // Sentido contrario
+                period: 1.0,
+                plane: 'xz',
+                phase: Math.PI
+            },
+            // Electrón 6: Movimiento pendular simple en eje Y
+            {
+                type: 'pendular',
+                amplitude: 12,
+                speed: 2 * Math.PI,
+                period: 1.0,
+                axis: 'y',
+                phase: 0
+            },
+            // Electrón 7: Movimiento en espiral logarítmica
+            {
+                type: 'logspiral',
+                a: 0.2,
+                b: 1.5,
+                speed: Math.PI,
+                period: 2.0,
+                plane: 'xy',
+                phase: 0
+            },
+            // Electrón 8: Movimiento en hipocicloide (curva cerrada)
+            {
+                type: 'hypocycloid',
+                R: 10,
+                r: 2.5,
+                speed: 3 * Math.PI,
+                period: 0.6667, // 2/3 segundos por ciclo
+                plane: 'yz',
+                phase: 0
+            }
+        ];
+        
+        // Funciones de trayectoria definidas matemáticamente
+        const trajectoryFunctions = {
+            // Movimiento circular: (r·cos(ωt+φ), r·sin(ωt+φ), 0) o variantes por plano
+            circular: (t, params) => {
+                const angle = params.speed * t + params.phase;
+                const x = params.radius * Math.cos(angle);
+                const y = params.radius * Math.sin(angle);
+                
+                switch(params.plane) {
+                    case 'xy': return new THREE.Vector3(x, y, 0);
+                    case 'xz': return new THREE.Vector3(x, 0, y);
+                    case 'yz': return new THREE.Vector3(0, x, y);
+                    default: return new THREE.Vector3(x, y, 0);
+                }
+            },
+            
+            // Movimiento elíptico: (a·cos(ωt+φ), b·sin(ωt+φ), 0)
+            elliptical: (t, params) => {
+                const angle = params.speed * t + params.phase;
+                const x = params.majorAxis * Math.cos(angle);
+                const y = params.minorAxis * Math.sin(angle);
+                
+                switch(params.plane) {
+                    case 'xy': return new THREE.Vector3(x, y, 0);
+                    case 'xz': return new THREE.Vector3(x, 0, y);
+                    case 'yz': return new THREE.Vector3(0, x, y);
+                    default: return new THREE.Vector3(x, y, 0);
+                }
+            },
+            
+            // Movimiento helicoidal: (r·cos(ωt+φ), r·sin(ωt+φ), h·t)
+            helical: (t, params) => {
+                const angle = params.speed * t + params.phase;
+                const x = params.radius * Math.cos(angle);
+                const y = params.radius * Math.sin(angle);
+                const z = (params.height / params.period) * (t % params.period);
+                
+                return new THREE.Vector3(x, y, z);
+            },
+            
+            // Lemniscata de Bernoulli: (a·cos(ωt+φ)/(1+sin²(ωt+φ)), a·sin(ωt+φ)·cos(ωt+φ)/(1+sin²(ωt+φ)), 0)
+            lemniscate: (t, params) => {
+                const angle = params.speed * t + params.phase;
+                const sinA = Math.sin(angle);
+                const cosA = Math.cos(angle);
+                const denominator = 1 + sinA * sinA;
+                
+                const x = params.parameter * cosA / denominator;
+                const y = params.parameter * sinA * cosA / denominator;
+                
+                switch(params.plane) {
+                    case 'xy': return new THREE.Vector3(x, y, 0);
+                    case 'xz': return new THREE.Vector3(x, 0, y);
+                    case 'yz': return new THREE.Vector3(0, x, y);
+                    default: return new THREE.Vector3(x, y, 0);
+                }
+            },
+            
+            // Movimiento pendular: (0, A·sin(ωt+φ), 0) o variantes
+            pendular: (t, params) => {
+                const displacement = params.amplitude * Math.sin(params.speed * t + params.phase);
+                
+                switch(params.axis) {
+                    case 'x': return new THREE.Vector3(displacement, 0, 0);
+                    case 'y': return new THREE.Vector3(0, displacement, 0);
+                    case 'z': return new THREE.Vector3(0, 0, displacement);
+                    default: return new THREE.Vector3(0, displacement, 0);
+                }
+            },
+            
+            // Espiral logarítmica: (a·e^(bθ)·cos(θ), a·e^(bθ)·sin(θ), 0)
+            logspiral: (t, params) => {
+                const angle = params.speed * t + params.phase;
+                const r = params.a * Math.exp(params.b * angle);
+                const x = r * Math.cos(angle);
+                const y = r * Math.sin(angle);
+                
+                // Normalizar para mantener dentro de un rango
+                const scale = 10 / (params.a * Math.exp(params.b * 2 * Math.PI));
+                
+                switch(params.plane) {
+                    case 'xy': return new THREE.Vector3(x * scale, y * scale, 0);
+                    case 'xz': return new THREE.Vector3(x * scale, 0, y * scale);
+                    case 'yz': return new THREE.Vector3(0, x * scale, y * scale);
+                    default: return new THREE.Vector3(x * scale, y * scale, 0);
+                }
+            },
+            
+            // Hipocicloide: ((R-r)·cos(ωt+φ) + r·cos((R-r)/r·(ωt+φ)), (R-r)·sin(ωt+φ) - r·sin((R-r)/r·(ωt+φ)), 0)
+            hypocycloid: (t, params) => {
+                const angle = params.speed * t + params.phase;
+                const x = (params.R - params.r) * Math.cos(angle) + params.r * Math.cos((params.R - params.r) / params.r * angle);
+                const y = (params.R - params.r) * Math.sin(angle) - params.r * Math.sin((params.R - params.r) / params.r * angle);
+                
+                switch(params.plane) {
+                    case 'xy': return new THREE.Vector3(x, y, 0);
+                    case 'xz': return new THREE.Vector3(x, 0, y);
+                    case 'yz': return new THREE.Vector3(0, x, y);
+                    default: return new THREE.Vector3(x, y, 0);
+                }
+            }
+        };
+        
+        // Inicialización
+        function init() {
+            // Crear escena
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a1a);
+            
+            // Crear cámara
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(40, 30, 40);
+            
+            // Crear renderizador
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.getElementById('container').appendChild(renderer.domElement);
+            
+            // Añadir ejes de referencia
+            axesHelper = new THREE.AxesHelper(20);
+            scene.add(axesHelper);
+            
+            // Crear modelo atómico
+            createAtomicModel();
+            
+            // Añadir iluminación
+            const ambientLight = new THREE.AmbientLight(0x333333);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+            
+            // Añadir luz adicional para mejor visualización
+            const pointLight = new THREE.PointLight(0x4488ff, 0.5, 100);
+            pointLight.position.set(15, 15, 15);
+            scene.add(pointLight);
+            
+            // Event listeners
+            window.addEventListener('resize', onWindowResize);
+            
+            // Controles de interfaz
+            document.getElementById('toggle-motion').addEventListener('click', toggleMotion);
+            document.getElementById('reset-time').addEventListener('click', resetTime);
+            document.getElementById('speed-up').addEventListener('click', () => changeSpeed(2.0));
+            document.getElementById('speed-down').addEventListener('click', () => changeSpeed(0.5));
+            document.getElementById('toggle-axes').addEventListener('click', toggleAxes);
+            document.getElementById('toggle-info').addEventListener('click', toggleInfo);
+            
+            // Iniciar animación
+            animate();
+        }
+        
+        // Crear modelo atómico
+        function createAtomicModel() {
+            // NÚCLEO (nodo raíz)
+            const nucleusGeometry = new THREE.SphereGeometry(2.5, 32, 32);
+            const nucleusMaterial = new THREE.MeshLambertMaterial({ 
+                color: 0xff4444
+            });
+            nucleus = new THREE.Mesh(nucleusGeometry, nucleusMaterial);
+            nucleus.position.set(0, 0, 0);
+            scene.add(nucleus);
+            
+            // ELECTRONES con trayectorias definidas
+            const electronGeometry = new THREE.SphereGeometry(0.5, 24, 24);
+            const electronMaterial = new THREE.MeshLambertMaterial({ 
+                color: 0x4488ff
+            });
+            
+            // Crear 8 electrones con trayectorias diferentes
+            for (let i = 0; i < 8; i++) {
+                const electron = new THREE.Mesh(electronGeometry, electronMaterial);
+                electron.userData.params = trajectoryParams[i];
+                electron.userData.index = i + 1;
+                electron.userData.trajectoryFunction = trajectoryFunctions[trajectoryParams[i].type];
+                
+                // Posición inicial calculada a partir de la trayectoria
+                const initialPos = electron.userData.trajectoryFunction(0, electron.userData.params);
+                electron.position.copy(initialPos);
+                
+                electrons.push(electron);
+                scene.add(electron);
+            }
+        }
+        
+        // Actualizar posiciones de los electrones según sus trayectorias
+        function updateElectronPositions() {
+            electrons.forEach((electron, index) => {
+                if (motionActive) {
+                    const newPos = electron.userData.trajectoryFunction(time, electron.userData.params);
+                    electron.position.copy(newPos);
+                    
+                    // Actualizar visualización de coordenadas para los primeros 4 electrones
+                    if (index < 4) {
+                        const coordElement = document.getElementById(`e${index+1}-coords`);
+                        if (coordElement) {
+                            coordElement.textContent = `(${newPos.x.toFixed(2)}, ${newPos.y.toFixed(2)}, ${newPos.z.toFixed(2)})`;
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Controladores de eventos
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        function toggleMotion() {
+            motionActive = !motionActive;
+            document.getElementById('toggle-motion').textContent = 
+                motionActive ? 'Pausar Movimiento' : 'Reanudar Movimiento';
+        }
+        
+        function resetTime() {
+            time = 0;
+            timeScale = 1.0;
+            updateElectronPositions();
+        }
+        
+        function changeSpeed(factor) {
+            timeScale *= factor;
+        }
+        
+        function toggleAxes() {
+            axesHelper.visible = !axesHelper.visible;
+        }
+        
+        function toggleInfo() {
+            const infoPanel = document.getElementById('info-panel');
+            infoPanel.style.display = infoPanel.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        // Animación
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Actualizar tiempo
+            const delta = clock.getDelta();
+            if (motionActive) {
+                time += delta * timeScale;
+            }
+            
+            // Actualizar posición de los electrones
+            updateElectronPositions();
+            
+            // Actualizar visualización del tiempo
+            document.getElementById('time-value').textContent = time.toFixed(2);
+            
+            // Rotación suave de la cámara
+            camera.position.x = 40 * Math.cos(time * 0.1);
+            camera.position.z = 40 * Math.sin(time * 0.1);
+            camera.lookAt(0, 0, 0);
+            
+            // Rotación del núcleo
+            nucleus.rotation.y += 0.005;
+            
+            renderer.render(scene, camera);
+        }
+        
+        // Inicializar cuando se cargue la página
+        window.onload = init;
+    </script>
+</body>
+</html>
